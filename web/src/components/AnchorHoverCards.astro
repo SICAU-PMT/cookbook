@@ -1,0 +1,330 @@
+---
+import { CATEGORY_META, type CookbookEntry } from '../lib/cookbooks';
+
+interface Props {
+  cookbooks: CookbookEntry[];
+}
+
+const { cookbooks } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+{
+  cookbooks.length > 0 && (
+    <div class="featured-wrap" id="cookbook-featured">
+      <ul class="anchor-grid" data-anchor-grid>
+        {cookbooks.map((item, index) => {
+          const primaryCat = item.categories[0] || 'Research Notes';
+          const catMeta = CATEGORY_META[primaryCat] || CATEGORY_META['Research Notes'];
+          const searchBlob = [
+            item.title,
+            item.description,
+            item.categories.join(' '),
+            item.tags.join(' '),
+            item.authors.map((a) => `${a.name} ${a.username}`).join(' '),
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <li
+              class="anchor-item"
+              data-featured-card
+              data-search={searchBlob}
+              data-categories={item.categories.join('|')}
+              style={`--hue: ${catMeta.hue}; --item-index: ${index + 1};`}
+            >
+              <a href={`${base}recipes/${item.slug}/`} class="anchor-card-link">
+                <article class="anchor-article" style={`anchor-name: --anchor-card-${index + 1};`}>
+                  <span class="anchor-icon" aria-hidden="true">
+                    {catMeta.icon === 'terminal' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5 9.75 9.75 6.75 12m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'search' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'check' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'wrench' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'sparkles' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'eye' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'sliders' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'activity' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'layers' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3" />
+                      </svg>
+                    )}
+                    {catMeta.icon === 'book' && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                      </svg>
+                    )}
+                  </span>
+                  <h3 class="anchor-card-title">{item.title}</h3>
+                  <p class="anchor-card-desc">{item.description}</p>
+                </article>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .featured-wrap {
+    margin-bottom: 3rem;
+  }
+
+  /* 3-column featured grid + anchor-hover-cards mechanics */
+  .anchor-grid {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .anchor-item {
+    position: relative;
+    list-style: none;
+  }
+
+  .anchor-item[hidden] {
+    display: none;
+  }
+
+  .anchor-card-link {
+    display: block;
+    height: 100%;
+    border-radius: 12px;
+  }
+
+  .anchor-card-link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .anchor-article {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .anchor-article::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--anchor-grid-line) 0 2px, transparent 2px 38px) -20px -20px / 40px 40px,
+      linear-gradient(90deg, var(--anchor-grid-line) 0 2px, transparent 2px 38px) -20px -20px / 40px 40px;
+    -webkit-mask: linear-gradient(-35deg, var(--anchor-grid-line) 0%, transparent 45%);
+    mask: linear-gradient(-35deg, var(--anchor-grid-line) 0%, transparent 45%);
+    z-index: 0;
+    opacity: var(--li-active, 0);
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .anchor-item:is(:hover, :focus-within) {
+    --li-active: 1;
+  }
+
+  .anchor-grid::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 12px;
+    background: var(--anchor-card-bg);
+    inset: var(--top, 0px) var(--right, 100%) var(--bottom, 100%) var(--left, 0px);
+    opacity: var(--active, 0);
+    transition: opacity 0.2s ease, inset 0.2s ease 0.2s;
+  }
+
+  .anchor-grid[data-enhanced="true"]:is(:hover, :focus-within) {
+    --active: 1;
+  }
+
+  .anchor-grid[data-enhanced="true"]:is(:hover, :focus-within)::after {
+    transition: opacity 0.2s ease 0.15s, inset 0.2s ease;
+  }
+
+  @supports (anchor-name: --anchor) {
+    .anchor-grid {
+      --active-anchor: --anchor-card-1;
+    }
+
+    .anchor-grid:has(.anchor-item:nth-of-type(1):is(:hover, :focus-within)) { --active-anchor: --anchor-card-1; }
+    .anchor-grid:has(.anchor-item:nth-of-type(2):is(:hover, :focus-within)) { --active-anchor: --anchor-card-2; }
+    .anchor-grid:has(.anchor-item:nth-of-type(3):is(:hover, :focus-within)) { --active-anchor: --anchor-card-3; }
+    .anchor-grid:has(.anchor-item:nth-of-type(4):is(:hover, :focus-within)) { --active-anchor: --anchor-card-4; }
+    .anchor-grid:has(.anchor-item:nth-of-type(5):is(:hover, :focus-within)) { --active-anchor: --anchor-card-5; }
+    .anchor-grid:has(.anchor-item:nth-of-type(6):is(:hover, :focus-within)) { --active-anchor: --anchor-card-6; }
+    .anchor-grid:has(.anchor-item:nth-of-type(7):is(:hover, :focus-within)) { --active-anchor: --anchor-card-7; }
+    .anchor-grid:has(.anchor-item:nth-of-type(8):is(:hover, :focus-within)) { --active-anchor: --anchor-card-8; }
+    .anchor-grid:has(.anchor-item:nth-of-type(9):is(:hover, :focus-within)) { --active-anchor: --anchor-card-9; }
+
+    .anchor-grid::after {
+      position-anchor: var(--active-anchor);
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      opacity: var(--active, 0);
+      transition: opacity 0.2s ease, inset 0.2s ease 0.2s;
+    }
+
+    .anchor-grid:has(.anchor-item:is(:hover, :focus-within)) {
+      --active: 1;
+    }
+
+    .anchor-grid:has(.anchor-item:is(:hover, :focus-within))::after {
+      transition: opacity 0.2s ease 0.15s, inset 0.2s ease;
+    }
+  }
+
+  .anchor-icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.25rem;
+    color: var(--text-secondary);
+  }
+
+  .anchor-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .anchor-icon svg path {
+    stroke-width: 1.15;
+    stroke: hsl(var(--hue, 210) calc(var(--li-active, 0) * 65%) var(--icon-l, 48%));
+    transition: stroke 0.2s ease;
+  }
+
+  :global([data-theme="dark"]) .anchor-icon svg path {
+    --icon-l: 64%;
+  }
+
+  .anchor-card-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  .anchor-card-desc {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    background: linear-gradient(var(--anchor-text-start), var(--anchor-text-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (max-width: 1024px) {
+    .anchor-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .anchor-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anchor-grid::after,
+    .anchor-article::before,
+    .anchor-icon svg path {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const grids = document.querySelectorAll<HTMLElement>('[data-anchor-grid]');
+    if (!grids.length) return;
+    const supportsNativeAnchor =
+      typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('anchor-name: --anchor');
+
+    for (const grid of grids) {
+      const items = grid.querySelectorAll<HTMLElement>('.anchor-item');
+      if (supportsNativeAnchor && items.length <= 9) continue;
+      grid.dataset.enhanced = 'true';
+      let currentArticle: HTMLElement | null = null;
+      const sync = (article: HTMLElement | null) => {
+        if (!article) return;
+        currentArticle = article;
+        const g = grid.getBoundingClientRect();
+        const r = article.getBoundingClientRect();
+        grid.style.setProperty('--top', `${r.top - g.top}px`);
+        grid.style.setProperty('--right', `${g.right - r.right}px`);
+        grid.style.setProperty('--bottom', `${g.bottom - r.bottom}px`);
+        grid.style.setProperty('--left', `${r.left - g.left}px`);
+      };
+      for (const item of items) {
+        const article = item.querySelector<HTMLElement>('.anchor-article');
+        if (!article) continue;
+        item.addEventListener('pointerenter', () => sync(article));
+        item.addEventListener('focusin', () => sync(article));
+      }
+      window.addEventListener('resize', () => {
+        if (currentArticle) sync(currentArticle);
+      });
+    }
+  })();
+</script>

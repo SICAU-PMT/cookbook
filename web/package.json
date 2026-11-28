@@ -1,0 +1,26 @@
+{
+  "name": "sicau-pmt-cookbook-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.5.0",
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.21",
+    "marked": "^15.0.0",
+    "shiki": "^3.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/js-yaml": "^4.0.9",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3"
+  }
+}

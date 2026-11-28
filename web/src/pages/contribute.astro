@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../lib/cookbooks';
+
+const today = new Date().toISOString().slice(0, 10);
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout title="Contribution guide · SICAU-PMT Cookbook">
+  <div class="cds-container contribute-container">
+    <div class="back-row">
+      <a href={base} class="back-link">← Back to Recipes</a>
+    </div>
+
+    <header class="contrib-header">
+      <h1>Contribution guide</h1>
+      <p>
+        采用基于 GitHub Pull Request 的开放投稿工作流：向仓库上传可从头执行的
+        <code>.ipynb</code> 并在 <code>authors.yaml</code> 与 <code>registry.yaml</code> 完成登记，通过 CI 审核合入后即自动发布。
+      </p>
+    </header>
+
+    <section class="steps-list">
+      <div class="step-item">
+        <h2>1. 编写并执行 Notebook</h2>
+        <p>
+          将 <code>.ipynb</code> 放入 <code>notebooks/&lt;topic&gt;/</code> 目录，从新内核按序执行所有 Cell
+          并保留预期输出，不留空 Cell 或错误输出，禁止硬编码 API Key。
+        </p>
+      </div>
+      <div class="step-item">
+        <h2>2. 在 authors.yaml 登记作者</h2>
+        <p>
+          以 GitHub 用户名为键添加 <code>name</code>、<code>website</code> 与 <code>avatar</code>，并运行
+          <code>make sort-authors</code> 维持字母序。
+        </p>
+      </div>
+      <div class="step-item">
+        <h2>3. 在 registry.yaml 注册索引</h2>
+        <p>
+          填写标题、简介、<code>.ipynb</code> 相对路径、作者、日期与分类；添加 <code>featured: true</code> 可参与主页推荐展示。
+        </p>
+      </div>
+      <div class="step-item">
+        <h2>4. 本地校验并发起 Pull Request</h2>
+        <p>
+          运行 <code>make check</code> 与 <code>make web-build</code> 验证无误后提交 PR，等待 GitHub Actions 自动校验与维护者审核。
+        </p>
+      </div>
+    </section>
+
+    <section class="yaml-helper">
+      <h2>YAML 配置生成器</h2>
+      <div class="helper-grid">
+        <form id="yaml-form" class="helper-form">
+          <label>
+            <span>GitHub Username</span>
+            <input id="f-username" type="text" placeholder="octocat" />
+          </label>
+          <label>
+            <span>Author Name</span>
+            <input id="f-name" type="text" placeholder="你的姓名" />
+          </label>
+          <label>
+            <span>Title</span>
+            <input id="f-title" type="text" placeholder="Notebook 标题" />
+          </label>
+          <label>
+            <span>Description</span>
+            <textarea id="f-desc" rows="2" placeholder="简述这篇 Cookbook 的实践内容"></textarea>
+          </label>
+          <label>
+            <span>Notebook Path</span>
+            <input id="f-path" type="text" placeholder="notebooks/agents/example.ipynb" />
+          </label>
+          <div class="two-col">
+            <label>
+              <span>Category</span>
+              <select id="f-category">
+                {CATEGORIES.map((cat) => <option value={cat}>{cat}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Date</span>
+              <input id="f-date" type="date" value={today} />
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input id="f-featured" type="checkbox" />
+            <span>featured: true</span>
+          </label>
+        </form>
+
+        <div class="helper-outputs">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>authors.yaml</span>
+              <button type="button" class="copy-btn" data-target="out-authors">Copy</button>
+            </div>
+            <pre><code id="out-authors"></code></pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>registry.yaml</span>
+              <button type="button" class="copy-btn" data-target="out-registry">Copy</button>
+            </div>
+            <pre><code id="out-registry"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .contribute-container {
+    max-width: 56rem;
+  }
+
+  .back-row {
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .back-link:hover {
+    color: var(--text-primary);
+  }
+
+  .contrib-header {
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .contrib-header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .contrib-header p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  code {
+    font-size: 0.85em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--fill-field);
+  }
+
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .step-item {
+    padding: 1.15rem 1.25rem;
+    border-radius: 12px;
+    background: var(--fill-card);
+    box-shadow: inset 0 0 0 1px var(--card-ring);
+  }
+
+  .step-item h2 {
+    margin: 0 0 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+
+  .step-item p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .yaml-helper h2 {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+    font-weight: 550;
+  }
+
+  .helper-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .helper-form {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: var(--fill-card);
+    box-shadow: inset 0 0 0 1px var(--card-ring);
+  }
+
+  .helper-form label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .helper-form input,
+  .helper-form select,
+  .helper-form textarea {
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--page-bg);
+    box-shadow: inset 0 0 0 1px var(--field-ring);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .checkbox-row {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .checkbox-row input {
+    width: auto !important;
+  }
+
+  .helper-outputs {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .code-panel {
+    border-radius: 12px;
+    background: var(--code-bg);
+    box-shadow: inset 0 0 0 1px var(--card-ring);
+    overflow: hidden;
+  }
+
+  .code-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--divider);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .copy-btn {
+    border: 0;
+    border-radius: 6px;
+    background: var(--fill-secondary);
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .code-panel pre {
+    margin: 0;
+    padding: 0.9rem;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 768px) {
+    .steps-list,
+    .helper-grid,
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const el = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+    const username = el('f-username') as HTMLInputElement | null;
+    const name = el('f-name') as HTMLInputElement | null;
+    const title = el('f-title') as HTMLInputElement | null;
+    const desc = el('f-desc') as HTMLTextAreaElement | null;
+    const nbPath = el('f-path') as HTMLInputElement | null;
+    const category = el('f-category') as HTMLSelectElement | null;
+    const date = el('f-date') as HTMLInputElement | null;
+    const featured = el('f-featured') as HTMLInputElement | null;
+
+    const outAuthors = document.getElementById('out-authors');
+    const outRegistry = document.getElementById('out-registry');
+
+    const renderYaml = () => {
+      const u = (username?.value || 'your-github-username').trim();
+      const n = (name?.value || '你的姓名').trim();
+      if (outAuthors) {
+        outAuthors.textContent = `${u}:\n  name: ${JSON.stringify(n)}\n  website: https://github.com/${u}\n  avatar: https://github.com/${u}.png`;
+      }
+
+      const t = (title?.value || '示例 Notebook 标题').trim();
+      const d = (desc?.value || '简述这篇 Notebook 演示的核心内容。').trim();
+      const p = (nbPath?.value || 'notebooks/agents/example.ipynb').trim();
+      const c = category?.value || 'Agent Patterns';
+      const dt = date?.value || new Date().toISOString().slice(0, 10);
+
+      const lines = [
+        `- title: ${JSON.stringify(t)}`,
+        `  description: ${JSON.stringify(d)}`,
+        `  path: ${p}`,
+        `  authors:`,
+        `    - ${u}`,
+        `  date: '${dt}'`,
+        `  categories:`,
+        `    - ${c}`,
+      ];
+      if (featured?.checked) lines.push(`  featured: true`);
+      if (outRegistry) outRegistry.textContent = lines.join('\n');
+    };
+
+    document.getElementById('yaml-form')?.addEventListener('input', renderYaml);
+    document.getElementById('yaml-form')?.addEventListener('change', renderYaml);
+
+    document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = btn.dataset.target ? document.getElementById(btn.dataset.target) : null;
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent || '');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        } catch {}
+      });
+    });
+
+    renderYaml();
+  })();
+</script>

@@ -1,0 +1,18 @@
+name: 问题反馈
+description: 报告 Notebook 无法复现、链接失效或前端站点缺陷
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 涉及文件路径或页面 URL
+      placeholder: 例如：notebooks/rag/hybrid.ipynb 或 /
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题描述与复现步骤
+    validations:
+      required: true

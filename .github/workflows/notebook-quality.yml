@@ -1,0 +1,59 @@
+name: Notebook Quality Check
+
+on:
+  pull_request:
+    paths:
+      - '**/*.ipynb'
+      - 'pyproject.toml'
+      - 'scripts/validate_notebooks.py'
+      - 'tests/notebook_tests/**'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.ipynb'
+
+jobs:
+  validate-notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Find notebooks
+        id: notebooks
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}"
+            FILES=$(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}"...HEAD | grep '\.ipynb$' || true)
+          else
+            FILES=$(find . -name "*.ipynb" -not -path "*/.*" -not -path "*/node_modules/*" || true)
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$FILES" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: Lint and format check notebooks with Ruff
+        if: steps.notebooks.outputs.files != ''
+        run: |
+          echo "${{ steps.notebooks.outputs.files }}" | xargs uv run ruff check
+          echo "${{ steps.notebooks.outputs.files }}" | xargs uv run ruff format --check
+
+      - name: Validate notebook structure
+        if: steps.notebooks.outputs.files != ''
+        run: |
+          echo "${{ steps.notebooks.outputs.files }}" | xargs uv run python scripts/validate_notebooks.py
+
+      - name: Run notebook pytest checks
+        run: uv run pytest tests/notebook_tests/test_notebooks.py -v

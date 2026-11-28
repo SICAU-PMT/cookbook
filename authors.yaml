@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=./.github/authors_schema.json
+# 作者信息映射表：GitHub 用户名 -> 作者详情
+# 请保持键名（GitHub 用户名）按字母顺序排列（不区分大小写），可通过 `make sort-authors` 自动整理。
+
+{}

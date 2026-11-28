@@ -1,0 +1,36 @@
+name: Cookbook 选题提案
+description: 提交新的 Cookbook 实践指南选题建议，讨论后再编写 Notebook 与 PR
+title: "[Proposal] "
+labels: ["proposal"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: 拟投稿标题
+      placeholder: 例如：基于混合检索的农业科研文献问答系统
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 所属分类
+      options:
+        - Agent Patterns
+        - Tool Use
+        - RAG & Retrieval
+        - Prompt Engineering
+        - Evals
+        - Multimodal
+        - Fine-Tuning
+        - Observability
+        - Workflows & SDK
+        - Research Notes
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 内容大纲与解决的问题
+      description: 简述这篇 Notebook 将演示哪些关键步骤、预期产出与前置依赖
+    validations:
+      required: true

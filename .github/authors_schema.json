@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Authors Schema",
+  "description": "Schema for authors.yaml - maps GitHub usernames to author details",
+  "type": "object",
+  "patternProperties": {
+    "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full display name of the author"
+        },
+        "website": {
+          "type": "string",
+          "format": "uri",
+          "description": "Author's website or GitHub profile URL (optional)"
+        },
+        "avatar": {
+          "type": "string",
+          "format": "uri",
+          "description": "Avatar image URL (optional, defaults to https://github.com/<username>.png)"
+        },
+        "affiliation": {
+          "type": "string",
+          "description": "Lab, school, or organization affiliation (optional)"
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

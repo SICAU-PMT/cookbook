@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=./.github/registry_schema.json
+# Cookbook 文章索引表：记录所有通过审核的 Jupyter Notebook 元数据
+
+[]

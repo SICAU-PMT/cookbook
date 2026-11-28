@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+test_outputs/
+*.egg-info/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / Frontend
+web/node_modules/
+web/dist/
+web/.astro/
+web/public/notebook-assets/
+# OS / Editor
+.DS_Store
+**/.DS_Store
+.idea/

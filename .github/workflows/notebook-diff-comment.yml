@@ -1,0 +1,56 @@
+name: Notebook Diff Comment
+
+on:
+  pull_request:
+    paths:
+      - '**/*.ipynb'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  post-notebook-diff:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Generate notebook diff comment
+        id: diff
+        run: |
+          BASE_SHA=${{ github.event.pull_request.base.sha }}
+          HEAD_SHA=${{ github.event.pull_request.head.sha }}
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep '\.ipynb$' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          echo "## Notebook 变更摘要" > diff_comment.md
+          echo "" >> diff_comment.md
+          while IFS= read -r notebook; do
+            [ -z "$notebook" ] && continue
+            echo "### \`$notebook\`" >> diff_comment.md
+            echo "<details><summary>查看 Cell Diff</summary>" >> diff_comment.md
+            echo "" >> diff_comment.md
+            echo '```diff' >> diff_comment.md
+            uvx --from nbdime nbdiff --no-color -A -M -I -D "$BASE_SHA" "$HEAD_SHA" "$notebook" 2>/dev/null >> diff_comment.md || echo "New notebook file" >> diff_comment.md
+            echo '```' >> diff_comment.md
+            echo "</details>" >> diff_comment.md
+            echo "" >> diff_comment.md
+          done <<< "$CHANGED"
+
+      - name: Comment PR
+        if: steps.diff.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file diff_comment.md

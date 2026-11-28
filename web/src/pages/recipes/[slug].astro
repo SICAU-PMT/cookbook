@@ -1,0 +1,461 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CATEGORY_META,
+  loadCookbooks,
+  renderNotebook,
+  type CategoryName,
+  type CookbookEntry,
+} from '../../lib/cookbooks';
+
+export async function getStaticPaths() {
+  const cookbooks = loadCookbooks();
+  return cookbooks.map((cookbook) => ({
+    params: { slug: cookbook.slug },
+    props: { cookbook },
+  }));
+}
+
+interface Props {
+  cookbook: CookbookEntry;
+}
+
+const { cookbook } = Astro.props;
+const rendered = await renderNotebook(cookbook);
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const labelForCategory = (cat: string) =>
+  CATEGORY_META[cat as CategoryName]?.labelZh || cat;
+
+const toneForCategory = (cat: string) =>
+  CATEGORY_META[cat as CategoryName]?.tone || 'blue';
+---
+
+<BaseLayout
+  title={`${cookbook.title} · PMT Cookbook`}
+  description={cookbook.description}
+>
+  <div class="detail-container">
+    <header class="detail-header">
+      <div class="detail-top-row">
+        <div class="detail-badges">
+          {cookbook.categories.map((cat) => (
+            <a
+              href={`${base}?category=${encodeURIComponent(cat)}`}
+              class="cds-badge"
+              data-tone={toneForCategory(cat)}
+            >
+              {labelForCategory(cat)}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href={cookbook.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cds-primary-btn"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>在 GitHub 查看</span>
+        </a>
+      </div>
+
+      <h1 class="detail-title">{cookbook.title}</h1>
+      <p class="detail-desc">{cookbook.description}</p>
+
+      <div class="detail-authors">
+        {cookbook.authors.map((author) => (
+          <a
+            href={author.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="detail-author"
+          >
+            <img src={author.avatar} alt={author.name} width="36" height="36" />
+            <div>
+              <div class="detail-author-name">{author.name}</div>
+              <div class="detail-author-handle">@{author.username}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="detail-date">
+        <time datetime={cookbook.date}>发布于 {cookbook.dateFormatted}</time>
+      </div>
+    </header>
+
+    <article class="notebook-body">
+      {rendered.cells.map((cell) => {
+        if (cell.cellType === 'markdown') {
+          return <section class="nb-markdown" set:html={cell.html} />;
+        }
+        if (cell.cellType === 'code') {
+          return (
+            <section class="nb-code-cell">
+              <div class="code-box">
+                <button
+                  type="button"
+                  class="copy-float-btn"
+                  data-copy-code={cell.rawCode || ''}
+                  aria-label="复制代码"
+                  title="复制代码"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </button>
+                <div class="code-scroll" set:html={cell.html} />
+                {cell.outputs.length > 0 && (
+                  <div class="nb-outputs">
+                    {cell.outputs.map((out) => {
+                      if (out.kind === 'image') {
+                        return (
+                          <div class="nb-output-image">
+                            <img src={out.content} alt="Notebook cell output" />
+                          </div>
+                        );
+                      }
+                      if (out.kind === 'html') {
+                        return <div class="nb-output-html" set:html={out.content} />;
+                      }
+                      if (out.kind === 'error') {
+                        return <pre class="nb-output-error">{out.content}</pre>;
+                      }
+                      return <pre class="nb-output-text">{out.content}</pre>;
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        }
+        return <section class="nb-raw-wrap" set:html={cell.html} />;
+      })}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .detail-container {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+
+  .detail-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .detail-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .detail-title {
+    margin: 0;
+    font-size: clamp(1.85rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .detail-desc {
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+
+  .detail-authors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .detail-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .detail-author img {
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--fill-secondary);
+  }
+
+  .detail-author-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .detail-author-handle {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .detail-date {
+    margin-top: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .notebook-body {
+    max-width: clamp(60ch, 72vw, 90ch);
+  }
+
+  .nb-markdown {
+    margin-bottom: 1.25rem;
+  }
+
+  .nb-markdown :global(h1) {
+    margin: 1.75rem 0 0.65rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(h2) {
+    margin: 1.85rem 0 0.65rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(h3) {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(h4) {
+    margin: 1.25rem 0 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(p) {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .nb-markdown :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .nb-markdown :global(strong) {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .nb-markdown :global(ul),
+  .nb-markdown :global(ol) {
+    margin: 0.5rem 0 1rem;
+    padding-left: 1.5rem;
+    color: var(--text-secondary);
+  }
+
+  .nb-markdown :global(li) {
+    margin: 0.3rem 0;
+    line-height: 1.65;
+  }
+
+  .nb-markdown :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.15rem 0 0.15rem 1rem;
+    border-left: 4px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .nb-markdown :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--divider);
+    margin: 2rem 0;
+  }
+
+  .nb-markdown :global(code:not(pre code)) {
+    font-size: 0.85em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 5px;
+    background: var(--fill-field);
+    color: var(--text-primary);
+  }
+
+  .nb-markdown :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.9375rem;
+  }
+
+  .nb-markdown :global(th),
+  .nb-markdown :global(td) {
+    border: 1px solid var(--divider);
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+  }
+
+  .nb-markdown :global(th) {
+    font-weight: 600;
+    background: var(--fill-card);
+  }
+
+  .nb-markdown :global(.nb-figure) {
+    margin: 1.5rem 0;
+  }
+
+  .nb-markdown :global(.nb-figure img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--divider);
+  }
+
+  .nb-markdown :global(.nb-figure figcaption) {
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Clean code blocks (no In[1] bar) */
+  .nb-code-cell,
+  .nb-markdown :global(.code-box) {
+    margin: 1.25rem 0;
+  }
+
+  :global(.code-box) {
+    position: relative;
+    border-radius: 12px;
+    background: var(--code-bg);
+    box-shadow: inset 0 0 0 1px var(--card-ring);
+    overflow: hidden;
+  }
+
+  :global(.code-scroll) {
+    padding: 0.95rem 1.15rem;
+    overflow-x: auto;
+    font-size: 0.84375rem;
+    line-height: 1.55;
+  }
+
+  :global(.code-scroll pre) {
+    margin: 0;
+  }
+
+  :global(.copy-float-btn) {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--fill-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  :global(.code-box:hover .copy-float-btn),
+  :global(.code-box:focus-within .copy-float-btn),
+  :global(.copy-float-btn[data-copied="1"]) {
+    opacity: 1;
+  }
+
+  :global(.copy-float-btn:hover) {
+    background: var(--fill-secondary-hover);
+    color: var(--text-primary);
+  }
+
+  :global(.copy-float-btn[data-copied="1"]) {
+    color: var(--tint-green-fg);
+  }
+
+  .nb-outputs {
+    border-top: 1px solid var(--divider);
+    padding: 0.85rem 1.15rem;
+    background: var(--surface-elevated);
+  }
+
+  .nb-output-text,
+  .nb-output-error {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-secondary);
+  }
+
+  .nb-output-error {
+    color: var(--tint-red-fg);
+  }
+
+  .nb-output-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .nb-output-html {
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-float-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyCode || '');
+        btn.dataset.copied = '1';
+        btn.setAttribute('title', '已复制');
+        setTimeout(() => {
+          delete btn.dataset.copied;
+          btn.setAttribute('title', '复制代码');
+        }, 1500);
+      } catch {}
+    });
+  });
+</script>

@@ -1,0 +1,303 @@
+---
+import { CATEGORY_META, type CategoryName, type CookbookEntry } from '../lib/cookbooks';
+
+interface Props {
+  cookbooks: CookbookEntry[];
+}
+
+const { cookbooks } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const labelForCategory = (cat: string) =>
+  CATEGORY_META[cat as CategoryName]?.labelZh || cat;
+
+const toneForCategory = (cat: string) =>
+  CATEGORY_META[cat as CategoryName]?.tone || 'blue';
+---
+
+<h2 class="sr-only">全部指南</h2>
+
+<div class="cds-table-outset">
+  <table class="cds-table" id="cookbook-table">
+    <thead>
+      <tr>
+        <th scope="col" class="col-title">标题</th>
+        <th scope="col" class="col-cat hide-sm">分类</th>
+        <th scope="col" class="col-author hide-sm">作者</th>
+        <th scope="col" class="col-date hide-sm">日期</th>
+      </tr>
+    </thead>
+    <tbody>
+      {cookbooks.map((cb) => {
+        const searchBlob = [
+          cb.title,
+          cb.description,
+          cb.categories.map((c) => `${c} ${labelForCategory(c)}`).join(' '),
+          cb.tags.join(' '),
+          cb.authors.map((a) => `${a.name} ${a.username}`).join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <tr
+            class="cds-row"
+            data-search={searchBlob}
+            data-categories={cb.categories.join('|')}
+          >
+            <td class="cell-title">
+              <a
+                aria-label={cb.title}
+                href={`${base}recipes/${cb.slug}/`}
+                class="row-overlay-link"
+              />
+              <div class="title-stack">
+                <span class="row-title">{cb.title}</span>
+                <div class="mobile-meta">
+                  <time datetime={cb.date}>{cb.dateFormatted}</time>
+                  <span>•</span>
+                  <div class="badge-list">
+                    {cb.categories.map((cat) => (
+                      <button
+                        type="button"
+                        class="cds-badge filter-chip"
+                        data-tone={toneForCategory(cat)}
+                        data-filter-cat={cat}
+                      >
+                        {labelForCategory(cat)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p class="row-desc">{cb.description}</p>
+              </div>
+            </td>
+
+            <td class="cell-cat hide-sm">
+              <div class="badge-list">
+                {cb.categories.map((cat) => (
+                  <button
+                    type="button"
+                    class="cds-badge filter-chip"
+                    data-tone={toneForCategory(cat)}
+                    data-filter-cat={cat}
+                  >
+                    {labelForCategory(cat)}
+                  </button>
+                ))}
+              </div>
+            </td>
+
+            <td class="cell-author hide-sm">
+              <div class="author-stack">
+                {cb.authors.map((author) => (
+                  <a
+                    href={author.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="author-row"
+                  >
+                    <img src={author.avatar} alt={author.name} width="20" height="20" loading="lazy" />
+                    <span>{author.name}</span>
+                  </a>
+                ))}
+              </div>
+            </td>
+
+            <td class="cell-date hide-sm">
+              <time datetime={cb.date}>{cb.dateFormatted}</time>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+
+<p id="cookbook-empty" class="empty-filter-msg" hidden>没有匹配的指南</p>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .cds-table-outset {
+    margin-inline: -1rem;
+    width: calc(100% + 2rem);
+    overflow-x: auto;
+  }
+
+  .cds-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .cds-table thead th {
+    height: 2.25rem;
+    padding: 0 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  .cds-row {
+    position: relative;
+    transition: background-color 0.12s ease;
+  }
+
+  .cds-row[hidden] {
+    display: none;
+  }
+
+  .cds-row td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--divider);
+    vertical-align: top;
+  }
+
+  .cds-row:hover td {
+    background-color: var(--fill-ghost-hover);
+  }
+
+  .cds-row td:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+
+  .cds-row td:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+
+  .cell-title {
+    position: relative;
+    width: 100%;
+    min-width: 18rem;
+  }
+
+  .row-overlay-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 8px;
+  }
+
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .row-title {
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--text-primary);
+    line-height: 1.45;
+  }
+
+  .row-desc {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    max-width: 62ch;
+  }
+
+  .badge-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .cell-cat,
+  .cell-author,
+  .cell-date {
+    white-space: nowrap;
+  }
+
+  .author-stack {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .author-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .author-row:hover {
+    color: var(--text-primary);
+  }
+
+  .author-row img {
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--fill-secondary);
+  }
+
+  .cell-date {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-meta {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .empty-filter-msg {
+    padding: 2rem 0;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 768px) {
+    .cds-table-outset {
+      margin-inline: -0.5rem;
+      width: calc(100% + 1rem);
+    }
+
+    .cds-table thead th,
+    .cds-row td {
+      padding-inline: 0.5rem;
+    }
+
+    .hide-sm {
+      display: none;
+    }
+
+    .mobile-meta {
+      display: flex;
+    }
+  }
+</style>
