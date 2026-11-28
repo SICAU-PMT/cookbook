@@ -19,6 +19,8 @@ const toneForCategory = (cat: string) =>
 
 <h2 class="sr-only">全部指南</h2>
 
+<p id="cookbook-result-count" class="result-count" aria-live="polite" hidden></p>
+
 <div class="cds-table-outset">
   <table class="cds-table" id="cookbook-table">
     <thead>
@@ -129,6 +131,17 @@ const toneForCategory = (cat: string) =>
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+
+  .result-count {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-count[hidden] {
+    display: none;
   }
 
   .cds-table-outset {
@@ -285,11 +298,21 @@ const toneForCategory = (cat: string) =>
     .cds-table-outset {
       margin-inline: -0.5rem;
       width: calc(100% + 1rem);
+      overflow-x: visible;
     }
 
     .cds-table thead th,
     .cds-row td {
       padding-inline: 0.5rem;
+    }
+
+    .cell-title {
+      min-width: 0;
+    }
+
+    .row-title,
+    .row-desc {
+      overflow-wrap: anywhere;
     }
 
     .hide-sm {
