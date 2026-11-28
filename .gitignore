@@ -25,3 +25,8 @@ web/public/notebook-assets/
 .DS_Store
 **/.DS_Store
 .idea/
+
+# Review / Temporary Artifacts
+tmp/
+.agent/skills/cookbook-audit/tmp/
+.lycheecache

@@ -14,6 +14,7 @@ on:
     paths:
       - 'authors.yaml'
       - 'registry.yaml'
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -30,7 +31,7 @@ jobs:
         run: uv python install 3.11
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --frozen --dev
 
       - name: Check authors.yaml alphabetical order
         run: uv run python scripts/validate_authors_sorted.py

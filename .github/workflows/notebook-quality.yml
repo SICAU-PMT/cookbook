@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - '**/*.ipynb'
+  workflow_dispatch:
 
 jobs:
   validate-notebooks:
@@ -29,7 +30,7 @@ jobs:
         run: uv python install 3.11
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --frozen --dev
 
       - name: Find notebooks
         id: notebooks

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 投稿与贡献指南（CONTRIBUTING.md）
+    url: https://github.com/SICAU-PMT/cookbook/blob/main/CONTRIBUTING.md
+    about: 了解环境配置、Notebook 编写规范、本地校验与 PR 提交流程
+  - name: Issue 与选题提案说明
+    url: https://github.com/SICAU-PMT/cookbook/blob/main/.github/ISSUE_GUIDELINES.md
+    about: 查看提交 Bug、选题提案与提问的标准
+  - name: 在线阅读站点（PMT Cookbook）
+    url: https://cookbook.pmtlab.cn/
+    about: 浏览已发布的实践指南与交互式 YAML 投稿生成器
