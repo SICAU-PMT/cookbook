@@ -1,4 +1,73 @@
 # yaml-language-server: $schema=./.github/registry_schema.json
 # Cookbook 文章索引表：记录所有通过审核的 Jupyter Notebook 元数据
 
-[]
+- title: 程序化工具调用（PTC）
+  description: 让模型编写代码并在代码执行环境中以程序化方式调用工具，从而降低延迟和 token 消耗。
+  path: notebooks/tool_use/programmatic_tool_calling_ptc.ipynb
+  slug: tool-use-programmatic-tool-calling-ptc
+  authors:
+    - PedramNavid
+  date: '2025-11-24'
+  categories:
+    - Tools
+  featured: true
+
+- title: 基于向量嵌入的工具搜索
+  description: 利用语义向量嵌入实现动态工具发现，将应用扩展至数千个工具。
+  path: notebooks/tool_use/tool_search_with_embeddings.ipynb
+  slug: tool-use-tool-search-with-embeddings
+  authors:
+    - henrykeetay
+  date: '2025-11-24'
+  categories:
+    - Tools
+    - RAG & Retrieval
+  featured: true
+
+- title: 自动上下文压缩
+  description: 通过自动压缩对话历史记录，在长时间运行的智能体工作流中管理上下文限制。
+  path: notebooks/tool_use/automatic-context-compaction.ipynb
+  slug: tool-use-automatic-context-compaction
+  authors:
+    - PedramNavid
+  date: '2025-11-24'
+  categories:
+    - Tools
+    - Agent Patterns
+  featured: true
+
+- title: 为模型提供缩放工具以读取图像细节
+  description: 提供一个可裁剪并放大局部区域的缩放工具，对图表、文档和图解进行精细分析。
+  path: notebooks/multimodal/crop_tool.ipynb
+  slug: multimodal-crop-tool
+  authors:
+    - nadine-anthropic
+    - bradabrams
+  date: '2025-11-22'
+  categories:
+    - Multimodal
+    - Tools
+  featured: true
+
+- title: 前端美学设计提示技巧
+  description: 指导如何提示模型设计独特且精致的前端界面，避免千篇一律的平庸美学。
+  path: notebooks/coding/prompting_for_frontend_aesthetics.ipynb
+  slug: coding-prompting-for-frontend-aesthetics
+  authors:
+    - rgb-prithvi
+  date: '2025-10-21'
+  categories:
+    - Responses
+    - Skills
+  featured: true
+
+- title: Claude Skills 简介
+  description: 借助 Excel、PowerPoint、PDF skills，创建文档、分析数据并实现工作流自动化。
+  path: notebooks/skills/01_skills_introduction.ipynb
+  slug: skills-notebooks-01-skills-introduction
+  authors:
+    - zealoushacker
+  date: '2025-10-14'
+  categories:
+    - Skills
+  featured: true
