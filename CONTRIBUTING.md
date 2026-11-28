@@ -127,7 +127,7 @@ make audit-notebook NOTEBOOK=notebooks/agents/my_first_cookbook.ipynb
 - `notebook-diff-comment.yml`：使用 `nbdime` 在 PR 中自动生成可读 Cell Diff 评论；
 - `links.yml`：使用 Lychee 检查变更 Markdown 与 Notebook 中的外链与内链有效性（并每周定时全量巡检）；
 - `lint-format.yml`：检查 Python 脚本格式、Lint 与单元测试；
-- `deploy-pages.yml`：在 PR 阶段验证 Astro 静态站点构建，合入 `main` 后自动部署至 GitHub Pages。
+- `deploy-site.yml`：在 PR 阶段验证 Astro 静态站点构建，合入 `main` 后通过 SSH/rsync 自动部署至 `https://cookbook.pmtlab.cn/`。
 
 ## 安全与开源许可
 
