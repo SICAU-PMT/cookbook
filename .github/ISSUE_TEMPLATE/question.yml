@@ -1,0 +1,34 @@
+name: 使用提问
+description: 针对某篇 Cookbook Notebook 或本地运行环境提出疑问
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交提问前，建议先搜索已有 Issue 并查看 [CONTRIBUTING.md](https://github.com/SICAU-PMT/cookbook/blob/main/CONTRIBUTING.md)。
+
+  - type: textarea
+    id: question
+    attributes:
+      label: 你的问题
+      description: 请清晰描述你遇到的困惑或想了解的细节
+      placeholder: 例如：在运行 tool_search_with_embeddings.ipynb 时，如何替换为本地向量模型？
+    validations:
+      required: true
+
+  - type: input
+    id: notebook
+    attributes:
+      label: 涉及的 Notebook 或文件（可选）
+      placeholder: 例如：notebooks/tool_use/tool_search_with_embeddings.ipynb
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: 已尝试的排查步骤（可选）
+      description: 简述你已经查阅的资料或尝试过的方案
+    validations:
+      required: false

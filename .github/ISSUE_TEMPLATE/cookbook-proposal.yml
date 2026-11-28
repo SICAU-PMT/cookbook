@@ -16,13 +16,18 @@ body:
       label: 所属分类
       options:
         - Agent Patterns
-        - Tool Use
+        - Tools
         - RAG & Retrieval
         - Prompt Engineering
         - Evals
         - Multimodal
         - Fine-Tuning
         - Observability
+        - Responses
+        - Skills
+        - Thinking
+        - Integrations
+        - Cybersecurity
         - Workflows & SDK
         - Research Notes
     validations:

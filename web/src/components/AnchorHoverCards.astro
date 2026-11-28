@@ -18,22 +18,10 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         {cookbooks.map((item, index) => {
           const primaryCat = item.categories[0] || 'Research Notes';
           const catMeta = CATEGORY_META[primaryCat] || CATEGORY_META['Research Notes'];
-          const searchBlob = [
-            item.title,
-            item.description,
-            item.categories.join(' '),
-            item.tags.join(' '),
-            item.authors.map((a) => `${a.name} ${a.username}`).join(' '),
-          ]
-            .join(' ')
-            .toLowerCase();
 
           return (
             <li
               class="anchor-item"
-              data-featured-card
-              data-search={searchBlob}
-              data-categories={item.categories.join('|')}
               style={`--hue: ${catMeta.hue}; --item-index: ${index + 1};`}
             >
               <a href={`${base}recipes/${item.slug}/`} class="anchor-card-link">
@@ -106,6 +94,10 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 <style>
   .featured-wrap {
     margin-bottom: 3rem;
+  }
+
+  .featured-wrap[hidden] {
+    display: none;
   }
 
   /* 3-column featured grid + anchor-hover-cards mechanics */
@@ -279,9 +271,9 @@ const base = import.meta.env.BASE_URL.endsWith('/')
     }
   }
 
-  @media (max-width: 640px) {
-    .anchor-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 768px) {
+    .featured-wrap {
+      display: none;
     }
   }
 

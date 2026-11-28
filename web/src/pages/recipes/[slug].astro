@@ -442,6 +442,43 @@ const toneForCategory = (cat: string) =>
     overflow-x: auto;
     font-size: 0.875rem;
   }
+
+  @media (max-width: 768px) {
+    .detail-container {
+      padding: 1.75rem 1rem;
+    }
+
+    .detail-header {
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .detail-top-row {
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-desc {
+      font-size: 0.9375rem;
+    }
+
+    .nb-markdown :global(table) {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    :global(.code-scroll) {
+      padding: 0.8rem 0.9rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (hover: none) {
+    :global(.copy-float-btn) {
+      opacity: 0.85;
+    }
+  }
 </style>
 
 <script>
