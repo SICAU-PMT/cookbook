@@ -1,8 +1,13 @@
 # SICAU-PMT Cookbook
 
-四川农业大学 **Prometheus Lab（SICAU-PMT）** 开源工程与科研实践食谱，采用基于 GitHub Pull Request 的开放投稿工作流：社区成员只需向仓库提交可复现的 Jupyter Notebook（`.ipynb`）并登记作者与索引元数据，通过自动化检验与审阅合入后，站点即自动生成并上线文章阅读页。
+四川农业大学社团 **Prometheus Lab（SICAU-PMT）** 开源工程与科研实践食谱，采用基于 GitHub Pull Request 的开放投稿工作流：同学们只需向仓库提交可复现的 Jupyter Notebook（`.ipynb`）并登记作者与索引元数据，通过自动化检验（CI）与审阅合入后，站点会自动生成并上线部署在文章阅读页。
 
-> 当前仓库已完成前端站点、字体排版、PR 自动校验与 Pages 部署脚手架搭建；文章列表暂为空，欢迎提交第一篇投稿。
+> 网站情况：当前仓库已完成前端站点、字体排版、PR 自动校验与 Pages 部署脚手架搭建；文章列表暂为空，欢迎提交第一篇投稿。
+
+## 如何投稿
+
+详细投稿规范请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 
 ## 仓库结构
 
@@ -54,17 +59,9 @@ npm run build    # 构建静态产物至 web/dist
 make setup-fonts
 ```
 
-## 如何投稿
-
-详细投稿规范请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，或在前端 `/contribute/` 页面使用交互式 YAML 配置生成器。简要流程如下：
-
-1. 将可从头顺序执行且无错误输出的 `.ipynb` 放入 `notebooks/<topic>/`；
-2. 在 [`authors.yaml`](authors.yaml) 添加作者信息，运行 `make sort-authors`；
-3. 在 [`registry.yaml`](registry.yaml) 添加文章条目；
-4. 运行 `make check` 与 `make web-build` 确认通过后发起 Pull Request。
 
 ## 许可与致谢
 
-- 代码与平台框架采用 [MIT License](LICENSE)，由四川农业大学 **Prometheus Lab（SICAU-PMT）** 构建维护
-- 主站中英混排衬线字体分片遵循 SIL OFL 1.1 及上游权利声明（详见 `web/public/fonts/OFL.txt`、`web/public/fonts/FONTLOG.txt` 与 `web/public/fonts/LICENSE-FONT.txt`）
-- 主页推荐卡片交互灵感来自 [jhey.dev/prototypes/2024/anchor-hover-cards](https://www.jhey.dev/prototypes/2024/anchor-hover-cards/index.html)
+- 代码与平台框架采用 [MIT License](LICENSE)，由四川农业大学 **PMT-Web团队** 构建并维护；
+- 站点采用的***中英混排衬线字体***分片遵循 SIL OFL 1.1 及上游权利声明（详见 `web/public/fonts/OFL.txt`、`web/public/fonts/FONTLOG.txt` 与 `web/public/fonts/LICENSE-FONT.txt`），**由衷感谢**字体创作者开源并允许我们使用。
+
