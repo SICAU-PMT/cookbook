@@ -2,4 +2,25 @@
 # 作者信息映射表：GitHub 用户名 -> 作者详情
 # 请保持键名（GitHub 用户名）按字母顺序排列（不区分大小写），可通过 `make sort-authors` 自动整理。
 
-{}
+bradabrams:
+  name: Brad Abrams
+  website: https://github.com/bradabrams
+  avatar: https://avatars.githubusercontent.com/u/718350?v=4
+henrykeetay:
+  name: Henry Keetay
+  avatar: https://avatars.githubusercontent.com/u/227475578?v=4
+nadine-anthropic:
+  name: Nadine Yasser
+  avatar: https://avatars.githubusercontent.com/u/238355370?v=4
+PedramNavid:
+  name: Pedram Navid
+  website: http://x.com/pdrmnvd
+  avatar: https://avatars.githubusercontent.com/u/1045990
+rgb-prithvi:
+  name: Prithvi Rajasekaran
+  website: https://x.com/rgb_prithvi
+  avatar: https://avatars.githubusercontent.com/u/64937816
+zealoushacker:
+  name: Alex Notov
+  website: https://github.com/zealoushacker
+  avatar: https://avatars.githubusercontent.com/u/346275?v=4
